@@ -1,0 +1,60 @@
+# Environnement virtuel
+venv/
+env/
+ENV/
+.venv
+
+# Models (fichiers volumineux)
+*.pkl
+*.pickle
+models/*.pkl
+
+# Données (optionnel si données confidentielles)
+# data/*.csv
+
+# Visualisations
+*.png
+*.jpg
+*.jpeg
+screenshots/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+.jupyter/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Streamlit
+.streamlit/
+
+# Fichiers système
+.env
+.env.local
