@@ -1,41 +1,41 @@
 #  Movie Recommender - Système de Recommandation de Films
 
-Un système de recommandation de films basé sur le **Collaborative Filtering** utilisant les algorithmes **SVD (Singular Value Decomposition)** et **KNN (K-Nearest Neighbors)**.
+A movie recommendation system based on **Collaborative Filtering** using **SVD (Singular Value Decomposition)** and **KNN (K-Nearest Neighbors)** algorithms.
 
-##  Résultats Clés
+##  Key results
 
-| Métrique | SVD | KNN |
+| Metric | SVD | KNN |
 |----------|-----|-----|
 | **RMSE** | 0.9218 | 0.8945 |
 | **MAE** | 0.7379 | 0.7098 |
-| **Temps d'entraînement** | 0.78s | 2.34s |
-| **Production** |  Déployé |  Trop lent |
+| **Training time** | 0.78s | 2.34s |
+| **Production** |  Deployed |  Very slow |
 
-**Conclusion :** SVD choisi pour la production (latence < 100ms) malgré une précision légèrement inférieure à KNN.
+**Conclusion :** SVD chosen for production (latency < 100ms) despite slightly lower accuracy than KNN.
 
 ---
 
-##  Structure du Projet
+## Project Structure
 
 ```
 movie-recommender/
-├── README.md                    # Ce fichier
-├── requirements.txt             # Dépendances Python
-├── .gitignore                   # Fichiers à ignorer (Git)
-├── app.py                       # Interface Streamlit
+├── README.md                    # This file
+├── requirements.txt             # Python dependencies
+├── .gitignore                   # Files to ignore (Git)
+├── app.py                       # Streamlit interface
 │
 ├── notebooks/
-│   └── notebook.ipynb          # Notebook complet (EDA + Modèles)
+│   └── notebook.ipynb          # Full notebook (EDA + Models)
 │
 ├── data/
-│   ├── movies.csv              # 1,682 films avec genres
-│   └── ratings.csv             # 100,000 notes (943 utilisateurs)
+│   ├── movies.csv              # 1,682 movies with genres
+│   └── ratings.csv             # 100,000 ratings (943 users)
 │
-├── models/                      # Modèles sauvegardés
-│   ├── svd_recommender.pkl     # Modèle SVD entraîné
-│   └── model_comparison.csv    # Métriques de comparaison
+├── models/                      # Saved models
+│   ├── svd_recommender.pkl     # Trained SVD model
+│   └── model_comparison.csv    # Comparison metrics
 │
-└── visualizations/ (optionnel)
+└── visualizations/ (optional)
     ├── exploratory_analysis.png
     ├── model_comparison.png
     └── user_recommendations.png
@@ -43,50 +43,50 @@ movie-recommender/
 
 ---
 
-##  Installation Rapide
+## Quick Installation
 
-###  Cloner le Repo
+### Clone the Repo
 ```bash
 git clone https://github.com/noussaiba-bs/movie-recommender.git
 cd movie-recommender
 ```
 
-###  Créer un Environnement Virtuel (Recommandé)
+### Create a Virtual Environment (Recommended)
 ```bash
 python -m venv venv
 ```
 
-**Activation :**
-- **Windows :** `venv\Scripts\activate`
-- **Mac/Linux :** `source venv/bin/activate`
+**Activation:**
+- **Windows:** `venv\Scripts\activate`
+- **Mac/Linux:** `source venv/bin/activate`
 
-###  Installer les Dépendances
+### Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-###  Lancer l'Application Streamlit
+### Run the Streamlit Application
 ```bash
 streamlit run app.py
 ```
 
-##  Utilisation du Notebook
+## Using the Notebook
 
-Pour voir le processus complet (EDA, entraînement, évaluation) :
+To see the complete process (EDA, training, evaluation):
 
 ```bash
 jupyter notebook notebooks/notebook.ipynb
 ```
 
-### Étapes du Notebook :
-1. **Chargement des données** : Lecture de movies.csv et ratings.csv
-2. **Exploration (EDA)** : Distributions, statistiques, visualisations
-3. **Preprocessing** : Pivot table, split train/test (80/20)
-4. **Modèle SVD** : Matrix factorization avec 50 composantes
-5. **Modèle KNN** : User-based collaborative filtering (k=20)
-6. **Évaluation** : Calcul RMSE, MAE, comparaison
-7. **Demo** : Recommandations personnalisées pour un utilisateur
-8. **Sauvegarde** : Export du modèle (pickle) et des métriques (CSV)
+### Notebook Steps:
+1. **Data Loading:** Read movies.csv and ratings.csv
+2. **Exploration (EDA):** Distributions, statistics, visualizations
+3. **Preprocessing:** Pivot table, train/test split (80/20)
+4. **SVD Model:** Matrix factorization with 50 components
+5. **KNN Model:** User-based collaborative filtering (k=20)
+6. **Evaluation:** Calculate RMSE, MAE, comparison
+7. **Demo:** Personalized recommendations for a user
+8. **Saving:** Export model (pickle) and metrics (CSV)
 
 ---
 
@@ -94,66 +94,64 @@ jupyter notebook notebooks/notebook.ipynb
 
 ### SVD (Matrix Factorization)
 
-**Idée :** Décomposer la matrice utilisateur-film (943×1682) en **facteurs latents** (50 composantes).
+**Idea:** Decompose the user-movie matrix (943×1682) into **latent factors** (50 components).
 
 ```
-Matrice Originale          =    Facteurs Utilisateurs    ×    Facteurs Films
-(943 utilisateurs)              (943 × 50)                     (50 × 1682)
-(1682 films)
+Original Matrix          =    User Factors    ×    Movie Factors
+(943 users)                    (943 × 50)           (50 × 1682)
+(1682 movies)
 ```
 
-**Avantages :**
--  Rapide : prédiction en < 100ms
--  Scalable : fonctionne bien avec beaucoup de données
--  Découvre des patterns cachés (facteurs latents)
+**Advantages:**
+- Fast: prediction in < 100ms
+- Scalable: works well with large data
+- Discovers hidden patterns (latent factors)
 
-**Inconvénients :**
--  Moins précis que KNN sur la plupart des datasets
+**Disadvantages:**
+- Less accurate than KNN on most datasets
 
 ### KNN (User-Based)
 
-**Idée :** Pour prédire la note d'un utilisateur U pour un film F :
-1. Trouver les **k=20** utilisateurs les plus **similaires** à U
-2. Estimer la note comme **moyenne pondérée** de leurs notes pour F
-3. Poids = similarité cosinus
+**Idea:** To predict user U's rating for movie F:
+1. Find the **k=20** users most **similar** to U
+2. Estimate rating as **weighted average** of their ratings for F
+3. Weight = cosine similarity
 
 ```
-Prédiction = Σ(similarité × note) / Σ(similarité)
-             pour les k voisins qui ont noté le film
+Prediction = Σ(similarity × rating) / Σ(similarity)
+             for the k neighbors who rated the movie
 ```
 
-**Avantages :**
--  Plus précis (RMSE 0.89 vs 0.92)
--  Recommandations explicables
+**Advantages:**
+- More accurate (RMSE 0.89 vs 0.92)
+- Explainable recommendations
 
-**Inconvénients :**
--  Lent : O(n) pour chaque prédiction
--  Problème du cold start (nouveaux utilisateurs)
+**Disadvantages:**
+- Slow: O(n) per prediction
+- Cold start problem (new users)
 
 ---
 
 
 
-## Architecture Technique
+## Technical Architecture
 
-### Stack Utilisé
+### Stack Used
 - **Python 3.7**
-- **Pandas** : manipulations de données
-- **NumPy** : opérations mathématiques
-- **Scikit-Learn** : SVD, KNN, métriques
-- **Matplotlib / Seaborn** : visualisations
-- **Streamlit** : interface web interactive
-- **Pickle** : sérialisation du modèle
+- **Pandas:** data manipulation
+- **NumPy:** mathematical operations
+- **Scikit-Learn:** SVD, KNN, metrics
+- **Matplotlib / Seaborn:** visualizations
+- **Streamlit:** interactive web interface
+- **Pickle:** model serialization
 
+### Future Improvements
 
-
-### Améliorations Futures 
-
-1. **Hybrid Model** : Combiner SVD + contenu (genres, acteurs)
-2. **Cold Start Problem** : Ajouter du contenu-based filtering pour nouveaux utilisateurs
-3. **Temporal Dynamics** : Prendre en compte l'évolution des goûts dans le temps
-4. **Deep Learning** : Utiliser des réseaux de neurones (Neural Collaborative Filtering)
-5. **Grid Search** : Hyperparamètre tuning (n_components, k, etc.)
-6. **A/B Testing** : Comparer avec des baselines (SVD implicit-feedback, LightFM)
+1. **Hybrid Model:** Combine SVD + content (genres, actors)
+2. **Cold Start Problem:** Add content-based filtering for new users
+3. **Temporal Dynamics:** Account for taste evolution over time
+4. **Deep Learning:** Use neural networks (Neural Collaborative Filtering)
+5. **Grid Search:** Hyperparameter tuning (n_components, k, etc.)
+6. **A/B Testing:** Compare with baselines (SVD implicit-feedback, LightFM)
 7. **Fairness** : S'assurer que les recommandations ne sont pas biaisées
 
